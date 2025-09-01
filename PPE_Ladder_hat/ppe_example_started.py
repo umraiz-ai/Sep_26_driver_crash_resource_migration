@@ -179,8 +179,8 @@ def display(args):
     predicts = np.concatenate(args.predicts, axis=0)
     total_img = np.concatenate([total_img, predicts], axis=1)
 
-    cv2.imshow('', total_img)
-    cv2.waitKey(0)
+    #cv2.imshow('', total_img)
+    #cv2.waitKey(0)
     cv2.imwrite('result.png', total_img)
 
 if __name__ == '__main__':
