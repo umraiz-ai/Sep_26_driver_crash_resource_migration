@@ -59,11 +59,11 @@ def create_args():
 
     args.upload_firmware = True if args.upload_firmware.lower() == 'true' else False
     args.h, args.w = list(map(int, args.input_shape.split('x')[:2]))
-    args.model_name = "object_detection_yolov9"
+    args.model_name = "BSNet0-20240820_0-YOLOv9"
 
-    args.model_path = '../utils/object_detection_yolov9/{}/model_{}_inv-f.tachyrt'.format(args.model, args.input_shape)
+    args.model_path = '/home/dpi/raspberrypi_20241016/inference/example/utils/object_detection_yolov9/req_files_ppr/sep_22_model_416x416x3_inv-f.tachyrt'
     #args.model_path = args.model
-    args.clss_dict  = read_json('../utils/object_detection_yolov9/{}/class.json'.format(args.model))
+    args.clss_dict  = read_json('/home/dpi/raspberrypi_20241016/inference/example/utils/object_detection_yolov9/req_files_ppr/class.json')
     args.images_input = glob.glob(f'{args.input_dir}/input*')
     args.images_input.sort()
     args.images_input = [cv2.resize(cv2.imread(f), (args.w,args.h)) for f in args.images_input]
@@ -136,8 +136,9 @@ def inference(args):
         args.instance.process([[image]])
         args.ret = args.instance.get_result()
 
-        args.post_config = read_json('../utils/object_detection_yolov9/{}/post_process_{}.json'.format(args.model, args.input_shape))
-        sys.path.append('../utils/object_detection_yolov9/{}'.format(args.model))
+        args.post_config = read_json('/home/dpi/raspberrypi_20241016/inference/example/utils/object_detection_yolov9/req_files_ppr/post_process_416x416x3.json')
+        
+        sys.path.append('/home/dpi/raspberrypi_20241016/inference/example/utils/object_detection_yolov9/BSNet0-20240820_0-YOLOv9')
         args.post = importlib.import_module('post_process').Decoder(args.post_config)
         args.anno = args.post.main(args.ret['buf'].view(np.float32), np.array([[0, 0, args.w-1, args.h-1]], dtype=np.float32))
 
@@ -157,9 +158,9 @@ def display(args):
     predicts = np.concatenate(args.predicts, axis=0)
     total_img = np.concatenate([total_img, predicts], axis=1)
 
-    cv2.imshow('', total_img)
-    cv2.waitKey(0)
-    cv2.imwrite('result.png', total_img)
+    #cv2.imshow('', total_img)
+    #cv2.waitKey(0)
+    cv2.imwrite('/home/dpi/raspberrypi_20241016/inference/example/object_detection_yolo_coco-80cls/result.png', total_img)
 
 if __name__ == '__main__':
     ''' Parse arguments '''

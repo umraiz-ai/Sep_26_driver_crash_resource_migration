@@ -99,8 +99,20 @@ def boot(args):
 
 def save_model(args):
     ''' Upload model '''
-    ret = rt_core.save_model(args.interface, args.model_name, rt_core.MODEL_STORAGE_MEMORY, args.model_path, overwrite=True)
-    return ret
+    try:
+        print(f"Saving model: {args.model_path}")
+        print(f"Interface: {args.interface}")
+        print(f"Model name: {args.model_name}")
+        ret = rt_core.save_model(args.interface, args.model_name, rt_core.MODEL_STORAGE_MEMORY, args.model_path, overwrite=True)
+        print(f"Model save result: {ret}")
+        if not ret:
+            print(f"Model save failed! Error: {rt_core.get_last_error_code()}")
+        return ret
+    except Exception as e:
+        print(f"Exception in save_model: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
 
 def make_instance(args):
     ''' Make runtime config '''
@@ -126,9 +138,18 @@ def make_instance(args):
     }
 
     ''' Make engine '''
-    ret = rt_core.make_instance(args.interface, args.model_name, args.model_name, "frame_split", args.config)
-
-    return ret
+    try:
+        print(f"Making instance with config: {args.config}")
+        ret = rt_core.make_instance(args.interface, args.model_name, args.model_name, "frame_split", args.config)
+        print(f"Make instance result: {ret}")
+        if not ret:
+            print(f"Make instance failed! Error: {rt_core.get_last_error_code()}")
+        return ret
+    except Exception as e:
+        print(f"Exception in make_instance: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
 
 def connect_instance(args):
     ''' Connect instance '''
@@ -147,7 +168,14 @@ def inference(args):
 
 
     for i, img in enumerate(args.images_input):
+        print(f"Processing image {i+1}/{len(args.images_input)}")
+        print(f"Input image shape: {img.shape}")
+        print(f"Input image min/max: {img.min()} / {img.max()}")
+        
         image = img.reshape(-1, args.h, args.w, 3)
+        print(f"Reshaped image shape: {image.shape}")
+        print(f"Reshaped image min/max: {image.min()} / {image.max()}")
+        
         args.instance.process([[image]])
         args.ret = args.instance.get_result()
         sys.path.append(args.post_module_dir)
@@ -162,6 +190,29 @@ def inference(args):
         
         
         args.anno = args.post.main(args.ret['buf'].view(np.float32), np.array([[0, 0, args.w-1, args.h-1]], dtype=np.float32))
+
+        # Debug: Print model output info
+        print(f"Model output shape: {args.ret['buf'].shape}")
+        print(f"Model output min/max: {args.ret['buf'].min():.4f} / {args.ret['buf'].max():.4f}")
+        
+        # Debug: Check what happens in post-processing
+        raw_logits = args.ret['buf'].view(np.float32)
+        print(f"Raw logits shape: {raw_logits.shape}")
+        print(f"Raw logits min/max: {raw_logits.min():.4f} / {raw_logits.max():.4f}")
+        
+        # Check if we can see any high confidence values
+        from operations import sigmoid
+        sigmoid_values = sigmoid(raw_logits)
+        print(f"Sigmoid values min/max: {sigmoid_values.min():.4f} / {sigmoid_values.max():.4f}")
+        print(f"Values > 0.1: {np.sum(sigmoid_values > 0.1)}")
+        print(f"Values > 0.05: {np.sum(sigmoid_values > 0.05)}")
+        print(f"Values > 0.01: {np.sum(sigmoid_values > 0.01)}")
+        
+        print(f"Number of detections: {len(args.anno)}")
+        if len(args.anno) > 0:
+            print(f"First detection: {args.anno[0]}")
+        else:
+            print("No detections found!")
 
         for box in args.anno:
             _cls = args.clss_dict[str(box[1].astype(np.int32))]
@@ -185,15 +236,19 @@ def display(args):
 
 if __name__ == '__main__':
     ''' Parse arguments '''
+    print("Starting PPE detection script...")
     args = create_args()
+    print(f"Args created successfully. Model path: {args.model_path}")
 
     ''' Boot tachy-bs '''
     # boot(args)
 
     ''' Save model to tachy-bs '''
+    print("Calling save_model...")
     save_model(args)
 
     ''' Make instance for inference '''
+    print("Calling make_instance...")
     make_instance(args)
 
     ''' Connect to instance for inference '''
