@@ -17,8 +17,8 @@
             8
         ]
     ],
-    "OBJ_THRESHOLD":0.1,
-    "NMS_THRESHOLD":0.1,
+    "OBJ_THRESHOLD":0.01,
+    "NMS_THRESHOLD":0.01,
     "PRE_THRESHOLD":0.0,
     "N_CLASSES":4,
     "N_MAX_OBJ":100,

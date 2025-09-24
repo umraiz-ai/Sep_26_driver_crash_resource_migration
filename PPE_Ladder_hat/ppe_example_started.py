@@ -165,7 +165,7 @@ def inference(args):
     ''' Load Input & Do inference'''
     args.predicts = []
     args.post_config = read_json(args.post_config)
-
+    first_image = None
 
     for i, img in enumerate(args.images_input):
         print(f"Processing image {i+1}/{len(args.images_input)}")
@@ -176,6 +176,14 @@ def inference(args):
         print(f"Reshaped image shape: {image.shape}")
         print(f"Reshaped image min/max: {image.min()} / {image.max()}")
         
+        # Debug: Check if input is actually different
+        if i == 0:
+            first_image = image.copy()
+        else:
+            diff = np.abs(image - first_image).sum()
+            print(f"Difference from first image: {diff}")
+        
+        print(f"About to process image {i+1}...")
         args.instance.process([[image]])
         args.ret = args.instance.get_result()
         sys.path.append(args.post_module_dir)

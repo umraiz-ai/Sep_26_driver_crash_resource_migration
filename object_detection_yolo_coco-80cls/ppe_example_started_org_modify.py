@@ -61,7 +61,7 @@ def create_args():
     args.h, args.w = list(map(int, args.input_shape.split('x')[:2]))
     args.model_name = "BSNet0-20240820_0-YOLOv9"
 
-    args.model_path = '/home/dpi/raspberrypi_20241016/inference/example/utils/object_detection_yolov9/req_files_ppr/sep_22_model_416x416x3_inv-f.tachyrt'
+    args.model_path = '/home/dpi/raspberrypi_20241016/inference/example/utils/object_detection_yolov9/req_files_ppr/sep_23_model_416x416x3_inv-f.tachyrt'
     #args.model_path = args.model
     args.clss_dict  = read_json('/home/dpi/raspberrypi_20241016/inference/example/utils/object_detection_yolov9/req_files_ppr/class.json')
     args.images_input = glob.glob(f'{args.input_dir}/input*')
